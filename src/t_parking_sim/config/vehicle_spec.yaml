@@ -1,0 +1,41 @@
+# Real contest-vehicle geometry, used by the LiDAR/map parking
+# pipeline: parking_slot_detector.py, parking_slot_tracker.py,
+# parking_goal_generator.py, parking_candidate_planner.py,
+# parking_path_validator.py, parking_safety_monitor.py.
+#
+# Reference point = REAR AXLE CENTER, x forward, y left (Ackermann bicycle
+# model).
+#
+# wheel_base is MCU-measured (hanlacar/T870_MCU t870_mcu.yaml:
+# wheelbase_m: 0.73, used by both mcu_bridge and mcu_manager). No longer a
+# placeholder. front_overhang/rear_overhang are STILL placeholders (evenly
+# split from length - wheel_base) pending direct measurement from the rear
+# axle to each bumper. MUST be re-measured and updated here before any
+# real-vehicle test (see §16 of the final report).
+# Uses the ROS2 wildcard node-name key so this one file can be loaded as a
+# `--params-file` by every dynamic-mode node (parking_slot_detector,
+# parking_slot_tracker, parking_safety_monitor, auto_t_parking,
+# auto_parallel_parking, ...) regardless of that node's own name.
+/**:
+  ros__parameters:
+    vehicle_length: 1.40          # m, front bumper to rear bumper
+    vehicle_width: 0.80           # m
+    wheel_base: 0.73              # m, MCU measured (T870_MCU wheelbase_m)
+    front_overhang: 0.335         # m, 임시값 -- 실측 필요 (evenly split)
+    # (front_overhang + wheel_base + rear_overhang must equal vehicle_length;
+    #  validated at startup by parking_geometry.validate_geometry)
+    rear_overhang: 0.335          # m, 임시값 -- 실측 필요 (evenly split)
+    max_steering_deg: 27.0        # deg, +/- symmetric, Ackermann
+    # R_min = wheel_base / tan(max_steering_deg) ~= 1.433 m for the defaults
+    # above; logged at startup by every node that loads this file.
+
+    # Safety clearances (§7), all independently tunable.
+    side_clearance: 0.20          # m, each side of the vehicle inside a slot
+    front_clearance: 0.30         # m, ahead of the parked vehicle
+    rear_clearance: 0.30          # m, behind the parked vehicle
+    obstacle_margin: 0.15         # m, extra inflation for any detected obstacle
+
+    # Slot type classification tolerance (§6).
+    parallel_angle_tolerance_deg: 20.0
+    t_park_angle_tolerance_deg: 20.0
+    classification_min_confidence: 0.3
